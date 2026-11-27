@@ -21,8 +21,8 @@ MKTS = ["KC", "RC", "CC", "LCC", "SB", "CT", "LSU"]
 NAMES = {"KC": "Arabica", "RC": "Robusta", "CC": "NY Cocoa", "LCC": "London Cocoa",
          "SB": "Sugar No.11", "CT": "Cotton", "LSU": "White Sugar"}
 LOT = {"KC": 375, "RC": 10, "CC": 10, "LCC": 10, "SB": 1120, "CT": 500, "LSU": 50}
-MCOL = {"KC": "#1d3f9e", "RC": "#8a94ad", "CC": "#4f74e3", "LCC": "#a9bdf0",
-        "SB": "#0f2557", "CT": "#5b6b8c", "LSU": "#c7d3f2"}
+MCOL = {"KC": "#0b1f4d", "RC": "#8aa4d6", "CC": "#1a3a8f", "LCC": "#b9c8e8",
+        "SB": "#3d5a99", "CT": "#6b7ba3", "LSU": "#dbe3f3"}
 WINDOWS = {"20D": 20, "60D": 60, "120D": 120}
 DEFAULT_BOOK = {"KC": 50, "RC": 20, "CC": 20, "LCC": 0, "SB": 20, "CT": 21, "LSU": 0}
 
@@ -34,12 +34,12 @@ ICE = dict(bg="#f6f8fc", card="#ffffff", ink="#0a2463", text="#1a1f36", dim="#7a
            line="rgba(10,36,99,.10)", grid="rgba(10,36,99,0.06)", acc="#1e3a6e", acc2="#2b4a8a",
            acc_rgb="43,74,138", hi="#7b1e3a", hi_rgb="123,30,58", wash="rgba(43,74,138,.07)",
            sb1="rgba(246,248,253,.95)", sb2="rgba(233,238,248,.92)", ring="rgba(123,30,58,.16)")
-GROVE = dict(bg="#f2f5fb", card="#ffffff", ink="#0f2557", text="#1b2540", dim="#7d88a3", tick="#56617d",
-             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#1d3f9e", acc2="#3b62d6",
-             acc_rgb="41,82,204", hi="#6b7ba3", hi_rgb="107,123,163", wash="rgba(41,82,204,.06)",
-             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(41,82,204,.18)")
+GROVE = dict(bg="#f3f6fb", card="#ffffff", ink="#0b1f4d", text="#1b2540", dim="#7d88a3", tick="#56617d",
+             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#0b1f4d", acc2="#1a3a8f",
+             acc_rgb="26,58,143", hi="#8aa4d6", hi_rgb="138,164,214", wash="rgba(26,58,143,.06)",
+             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(26,58,143,.18)")
 FONT = "'Plus Jakarta Sans', system-ui, sans-serif"
-GROVE.update(mute="#dfe5f1", mid="#dce6fb", negs="#f3dbe0", poss="#a9bdf0", pos="#1d3f9e", neg="#c4556b",
+GROVE.update(mute="#dfe5f1", mid="#dfe6f4", negs="#f3dbe0", poss="#b9c8e8", pos="#1a3a8f", neg="#c4556b",
              divc=["#d7deec", "#b7c2da", "#94a2c2", "#7383a8", "#4f5f86"])
 DARK = dict(bg="#0e1013", card="#161a1f", ink="#eef2f6", text="#cdd5de", dim="#7b8592", tick="#9ba6b3",
             line="rgba(205,220,235,.10)", grid="rgba(205,220,235,.06)", acc="#8fa5ba", acc2="#c3d1de",
@@ -175,7 +175,7 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .kpi .r{position:relative;display:flex;align-items:baseline;gap:7px;margin-top:1px;white-space:nowrap}
 .kpi .v{font-size:16.5px;font-weight:800;color:$ink;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:10.5px;color:$dim;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
-.kpi.hi{background:linear-gradient(160deg,#5a80ee 0%,$acc2 45%,$acc 100%);border:1px solid rgba(29,63,158,.6);
+.kpi.hi{background:linear-gradient(160deg,#2a4ea8 0%,$acc2 45%,$acc 100%);border:1px solid rgba(29,63,158,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(29,63,158,.28)}
 .kpi.hi::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
 .kpi.hi::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0))}

@@ -23,8 +23,8 @@ TPL = {"KC": 17.0097, "RC": 10.0, "CC": 10.0, "LCC": 10.0}          # tonnes per
 FMONTHS = {"KC": "HKNUZ", "RC": "FHKNUX", "CC": "HKNUZ", "LCC": "HKNUZ"}
 MCODE = dict(F=1, G=2, H=3, J=4, K=5, M=6, N=7, Q=8, U=9, V=10, X=11, Z=12)
 IM_DEMO = {"KC": 11_000, "RC": 2_500, "CC": 6_000, "LCC": 4_500}    # USD per lot, demo
-MCOL = {"KC": "#1d3f9e", "RC": "#8a94ad", "CC": "#4f74e3", "LCC": "#a9bdf0"}
-BCOL = {"Physical": "#1d3f9e", "Hedges": "#a9bdf0", "Basis": "#6b7ba3", "Prop": "#c4556b"}
+MCOL = {"KC": "#0b1f4d", "RC": "#8aa4d6", "CC": "#1a3a8f", "LCC": "#b9c8e8"}
+BCOL = {"Physical": "#0b1f4d", "Hedges": "#8aa4d6", "Basis": "#6b7ba3", "Prop": "#c4556b"}
 WINDOWS = {"20D": 20, "60D": 60, "120D": 120}
 
 PHYS_DEFAULT = pd.DataFrame([
@@ -56,10 +56,10 @@ SCENARIOS = {
     "Sharp rally, all softs": (dict(KC=.10, RC=.10, CC=.10, LCC=.10), dict(KC=0, RC=0, CC=0, LCC=0), {}),
 }
 
-P = dict(bg="#f2f5fb", card="#ffffff", ink="#0f2557", text="#1b2540", dim="#7d88a3", tick="#56617d",
-             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#1d3f9e", acc2="#3b62d6",
-             acc_rgb="41,82,204", hi="#6b7ba3", hi_rgb="107,123,163", wash="rgba(41,82,204,.06)",
-             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(41,82,204,.18)")
+P = dict(bg="#f3f6fb", card="#ffffff", ink="#0b1f4d", text="#1b2540", dim="#7d88a3", tick="#56617d",
+             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#0b1f4d", acc2="#1a3a8f",
+             acc_rgb="26,58,143", hi="#8aa4d6", hi_rgb="138,164,214", wash="rgba(26,58,143,.06)",
+             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(26,58,143,.18)")
 FONT = "'Plus Jakarta Sans', system-ui, sans-serif"
 LIGHT = P
 DARK = dict(bg="#0e1013", card="#161a1f", ink="#eef2f6", text="#cdd5de", dim="#7b8592", tick="#9ba6b3",
@@ -170,7 +170,7 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .kpi .v{font-size:16.5px;font-weight:800;color:$ink;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:10.5px;color:$dim;overflow:hidden;text-overflow:ellipsis}
 .kpi.hi{background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 62%) no-repeat,
-             linear-gradient(160deg,#5a80ee 0%,$acc2 45%,$acc 100%);
+             linear-gradient(160deg,#2a4ea8 0%,$acc2 45%,$acc 100%);
   background-size:260% 100%,100% 100%;background-position:160% 0,0 0;border:1px solid rgba(29,63,158,.6)}
 .kpi.hi:hover{background-position:-60% 0,0 0}
 .kpi.hi::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
@@ -211,9 +211,9 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .tb td:first-child b{color:$ink;margin-right:6px}.tb td:first-child span{color:$dim}
 .tb tr:last-child td{border-bottom:none}
 .tb tr.tot td{font-weight:800;color:$ink;background:$wash}
-.tb .neg{color:#c4556b}.tb .pos{color:#1d3f9e}.tb .z{color:#c3cad8}
+.tb .neg{color:#c4556b}.tb .pos{color:#1a3a8f}.tb .z{color:#c3cad8}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em}
-.tag.f{background:rgba(41,82,204,.10);color:#1d3f9e}.tag.p{background:rgba(107,123,163,.16);color:#4f5f86}
+.tag.f{background:rgba(26,58,143,.10);color:#1a3a8f}.tag.p{background:rgba(107,123,163,.16);color:#4f5f86}
 </style>""")
 
 

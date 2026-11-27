@@ -1,7 +1,7 @@
 [theme]
 base = "light"
-primaryColor = "#1d3f9e"
-backgroundColor = "#f2f5fb"
+primaryColor = "#1a3a8f"
+backgroundColor = "#f3f6fb"
 secondaryBackgroundColor = "#e6ecf8"
 textColor = "#1b2540"
 font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
