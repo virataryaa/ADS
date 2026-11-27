@@ -27,8 +27,8 @@ WINDOWS = {"20D": 20, "60D": 60, "120D": 120}
 DEFAULT_BOOK = {"KC": 50, "RC": 20, "CC": 20, "LCC": 0, "SB": 20, "CT": 21, "LSU": 0}
 
 STATES = ["Calm", "Trending", "Stressed"]
-SCOL = ["#7fa8e8", "#8a94ad", "#c4556b"]
-SRGB = ["127,168,232", "138,148,173", "196,85,107"]
+SCOL = ["#3fa98c", "#e0a24a", "#d1495b"]
+SRGB = ["63,169,140", "224,162,74", "209,73,91"]
 
 ICE = dict(bg="#f6f8fc", card="#ffffff", ink="#0a2463", text="#1a1f36", dim="#7a86a8", tick="#4a5578",
            line="rgba(10,36,99,.10)", grid="rgba(10,36,99,0.06)", acc="#1e3a6e", acc2="#2b4a8a",
@@ -723,8 +723,8 @@ def regimes():
     runs = np.flatnonzero(np.r_[True, reg[1:] != reg[:-1]])
     ends = np.r_[runs[1:], len(reg)]
     for s0, e0 in zip(runs, ends):
-        fig.add_vrect(x0=ix[s0], x1=ix[min(e0, len(ix) - 1)], fillcolor=f"rgba({SRGB[reg[s0]]},.13)", line_width=0, layer="below")
-    fig.add_trace(go.Scatter(x=ix, y=px, mode="lines", line=dict(color=P["ink"], width=1.5),
+        fig.add_vrect(x0=ix[s0], x1=ix[min(e0, len(ix) - 1)], fillcolor=f"rgba({SRGB[reg[s0]]},{.22 if THEME == 'Dark' else .14})", line_width=0, layer="below")
+    fig.add_trace(go.Scatter(x=ix, y=px, mode="lines", name="Price", showlegend=False, line=dict(color=P["ink"], width=1.5),
                              customdata=[STATES[k] for k in reg], hovertemplate="%{y:,.2f} · %{customdata}<extra></extra>"))
     for k in range(3):
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=STATES[k],
