@@ -406,12 +406,25 @@ def mc_run(book, win, n, t_df, stress, asof):
 
 
 MC_DEFAULT = dict(win="60D", n=100_000, t_df=5, stress=0.0)
+# Up to three books, each its own column in the editor and its own colour on every chart (same idea as LSEG/VaR).
+BOOK_DEFAULTS = [dict(DEFAULT_BOOK),
+                 {"KC": 40, "RC": -60, "CC": 0, "LCC": 0, "SB": 0, "CT": 0, "LSU": 0},
+                 {"KC": 0, "RC": 0, "CC": 25, "LCC": -25, "SB": 15, "CT": 0, "LSU": -10}]
+BOOKC_LIGHT = ["#1a3a8f", "#d9821f", "#6b4fa0"]
+BOOKC_DARK = ["#c3d1de", "#e0a24a", "#a48fe0"]
+
+
+def _rgb(h):
+    h = h.lstrip("#")
+    return ",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
 
 
 def monte_carlo():
     ss = st.session_state
-    ss.setdefault("book", dict(DEFAULT_BOOK))
+    if "books" not in ss:
+        ss.books = [dict(b) for b in BOOK_DEFAULTS]
     ss.setdefault("mc_cfg", dict(MC_DEFAULT))
+    BC = BOOKC_DARK if THEME == "Dark" else BOOKC_LIGHT
     with st.sidebar:
         with st.form("mc_form", border=False):
             html("<div class='sbh'>Simulation</div>")
@@ -422,108 +435,154 @@ def monte_carlo():
             f_st = st.slider("Correlation stress", 0, 100, 0, 10, format="%d%%", key="mc_stress")
             if st.form_submit_button("Run simulation", type="primary", width="stretch"):
                 ss.mc_cfg = dict(win=f_win, n=f_n, t_df=f_df if f_fat else None, stress=f_st / 100)
-        html("<div class='sbh'>Book</div>")
+        html("<div class='sbh'>Books</div>")
+        nb = int(seg("Books", ["1", "2", "3"], "2", "mc_nb", label_visibility="collapsed"))
 
-        @st.dialog("Book", width="large")
+        @st.dialog("Books", width="large")
         def book_dialog():
             rows = pd.DataFrame({"Market": [f"{m} · {NAMES[m]}" for m in MKTS], "Contract": [CONTRACT[m] for m in MKTS],
-                                 "Price": [PRICE[m] for m in MKTS], "$ / Lot": [PRICE[m] * LOT[m] for m in MKTS],
-                                 "Lots": [ss.book[m] for m in MKTS]})
-            ed = st.data_editor(rows, hide_index=True, width="stretch", key="book_ed", column_config={
+                                 "$ / Lot": [PRICE[m] * LOT[m] for m in MKTS],
+                                 **{f"Book {j + 1}": [ss.books[j][m] for m in MKTS] for j in range(nb)}})
+            ed = st.data_editor(rows, hide_index=True, width="stretch", key=f"book_ed_{nb}", column_config={
                 "Market": st.column_config.TextColumn(disabled=True), "Contract": st.column_config.TextColumn(disabled=True),
-                "Price": st.column_config.NumberColumn(disabled=True, format="%.2f"),
                 "$ / Lot": st.column_config.NumberColumn(disabled=True, format="$%,.0f"),
-                "Lots": st.column_config.NumberColumn(step=1, min_value=-100_000, max_value=100_000)})
+                **{f"Book {j + 1}": st.column_config.NumberColumn(f"Book {j + 1} (lots)", step=1, min_value=-100_000, max_value=100_000)
+                   for j in range(nb)}})
             a, b = st.columns(2)
             if a.button("Apply and run", type="primary", width="stretch"):
-                ss.book = {m: int(v or 0) for m, v in zip(MKTS, ed["Lots"])}
+                for j in range(nb):
+                    ss.books[j] = {m: int(v or 0) for m, v in zip(MKTS, ed[f"Book {j + 1}"])}
                 st.rerun()
             if b.button("Reset", width="stretch"):
-                ss.book = dict(DEFAULT_BOOK)
-                ss.pop("book_ed", None)
+                ss.books = [dict(x) for x in BOOK_DEFAULTS]
+                ss.pop(f"book_ed_{nb}", None)
                 st.rerun()
 
-        if st.button("Edit book", width="stretch"):
+        if st.button("Edit books", width="stretch"):
             book_dialog()
-        html("".join(f"<div class='sbr'><span>{m}</span><span>{ss.book[m]:+,}</span></div>" for m in MKTS if ss.book[m]))
+        for j in range(nb):
+            live_b = [(m, ss.books[j][m]) for m in MKTS if ss.books[j][m]]
+            html(f"<div class='sbr' style='border-bottom:none;padding-top:9px'><span style='color:{BC[j]};font-weight:800'>Book {j + 1}</span>"
+                 f"<span>{len(live_b)} pos.</span></div>"
+                 + "".join(f"<div class='sbr'><span>{m}</span><span>{v:+,}</span></div>" for m, v in live_b))
 
-    if not any(ss.book.values()):
-        st.info("The book is empty.")
+    books = [ss.books[j] for j in range(nb)]
+    act = [j for j in range(nb) if any(books[j].values())]
+    if not act:
+        st.info("All books are empty. Use Edit books.")
         return
     cfg = ss.mc_cfg
     win, n, stress = cfg["win"], cfg["n"], cfg["stress"]
-    R = mc_run(dict(ss.book), win, n, cfg["t_df"], stress, ASOF)
-    S, pos, exp = R["S"], R["pos"], R["exp"]
-    live = pos != 0
+    RR = {j: mc_run(dict(books[j]), win, n, cfg["t_df"], stress, ASOF) for j in act}
+    R0 = RR[act[0]]
 
-    kpis([("Portfolio VaR · 99%", usd(S["var"]), f"1 day · {win}", True),
-          ("CVaR · 99%", usd(S["cvar"]), f"{S['cvar'] / S['var']:.2f}× VaR", False),
-          ("Diversification", usd(S["div"]), f"{S['div'] / S['sum']:.0%} off stand-alone" if S["sum"] else "", False),
-          ("Independent bets", f"{S['eff']:.1f}", f"{S['n']} positions", False),
-          ("Gross exposure", usdk(S["gross"]), f"VaR {S['var'] / S['gross']:.2%} of gross", False)])
+    if len(act) == 1:
+        S = R0["S"]
+        kpis([("Portfolio VaR · 99%", usd(S["var"]), f"1 day · {win}", True),
+              ("CVaR · 99%", usd(S["cvar"]), f"{S['cvar'] / S['var']:.2f}× VaR", False),
+              ("Diversification", usd(S["div"]), f"{S['div'] / S['sum']:.0%} off stand-alone" if S["sum"] else "", False),
+              ("Independent bets", f"{S['eff']:.1f}", f"{S['n']} positions", False),
+              ("Gross exposure", usdk(S["gross"]), f"VaR {S['var'] / S['gross']:.2%} of gross", False)])
+    else:
+        html("<div class='kpis'>" + "".join(
+            f"<div class='kpi' style='border-left:3px solid {BC[j]}'><div class='k' style='color:{BC[j]}'>Book {j + 1} · VaR 99%</div>"
+            f"<div class='r'><span class='v'>{usd(RR[j]['S']['var'])}</span><span class='s'>CVaR {usdk(RR[j]['S']['cvar'])} · "
+            f"{RR[j]['S']['eff']:.1f} bets · gross {usdk(RR[j]['S']['gross'])}</span></div></div>" for j in act) + "</div>")
 
     view = seg("View", ["Distribution", "Tail", "Correlation", "Diversification", "Book"], "Distribution", "mc_view",
                label_visibility="collapsed")
 
     if view == "Distribution":
-        mid, y = R["mid"], R["y"]
-        c = S["cut"]
-        yc = float(np.interp(c, mid, y))
-        body, tail = mid > c, mid < c
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=np.r_[c, mid[body]], y=np.r_[yc, y[body]], mode="lines", fill="tozeroy", name="Paths",
-                                 line=dict(color=P["acc2"], width=2.4, shape="spline"), fillcolor=f"rgba({P['acc_rgb']},.12)",
-                                 hovertemplate="%{y:.2f}% of paths<extra></extra>"))
-        fig.add_trace(go.Scatter(x=np.r_[mid[tail], c], y=np.r_[y[tail], yc], mode="lines", fill="tozeroy", name="Worst 1%",
-                                 line=dict(color=P["hi"], width=2.4, shape="spline"), fillcolor=f"rgba({P['hi_rgb']},.38)",
-                                 hovertemplate="%{y:.2f}% of paths<extra></extra>"))
-        for x, lab, dash, yy in [(c, "VaR", "solid", 0.98), (-S["cvar"], "CVaR", "dot", 0.88)]:
-            fig.add_vline(x=x, line=dict(color=P["hi"], width=1.4, dash=dash))
-            fig.add_annotation(x=x, y=yy, yref="paper", xanchor="right", xshift=-6, showarrow=False,
-                               text=f"<b>{lab}</b>  {usd(abs(x))}", font=dict(size=11.5, color=P["hi"]),
-                               bgcolor=P["card"], bordercolor=f"rgba({P['hi_rgb']},.35)", borderwidth=1, borderpad=5)
+        ymax = 0
+        for k, j in enumerate(act):
+            R, S = RR[j], RR[j]["S"]
+            mid, y, c = R["mid"], R["y"], S["cut"]
+            ymax = max(ymax, y.max())
+            if len(act) == 1:
+                yc = float(np.interp(c, mid, y))
+                body, tail = mid > c, mid < c
+                fig.add_trace(go.Scatter(x=np.r_[c, mid[body]], y=np.r_[yc, y[body]], mode="lines", fill="tozeroy", name="Paths",
+                                         line=dict(color=P["acc2"], width=2.4, shape="spline"), fillcolor=f"rgba({P['acc_rgb']},.12)",
+                                         hovertemplate="%{y:.2f}% of paths<extra></extra>"))
+                fig.add_trace(go.Scatter(x=np.r_[mid[tail], c], y=np.r_[y[tail], yc], mode="lines", fill="tozeroy", name="Worst 1%",
+                                         line=dict(color=P["hi"], width=2.4, shape="spline"), fillcolor=f"rgba({P['hi_rgb']},.38)",
+                                         hovertemplate="%{y:.2f}% of paths<extra></extra>"))
+                for x, lab, dash, yy in [(c, "VaR", "solid", 0.98), (-S["cvar"], "CVaR", "dot", 0.88)]:
+                    fig.add_vline(x=x, line=dict(color=P["hi"], width=1.4, dash=dash))
+                    fig.add_annotation(x=x, y=yy, yref="paper", xanchor="right", xshift=-6, showarrow=False,
+                                       text=f"<b>{lab}</b>  {usd(abs(x))}", font=dict(size=11.5, color=P["hi"]),
+                                       bgcolor=P["card"], bordercolor=f"rgba({P['hi_rgb']},.35)", borderwidth=1, borderpad=5)
+            else:
+                fig.add_trace(go.Scatter(x=mid, y=y, mode="lines", fill="tozeroy", name=f"Book {j + 1}",
+                                         line=dict(color=BC[j], width=2.4, shape="spline"), fillcolor=f"rgba({_rgb(BC[j])},.08)",
+                                         hovertemplate=f"Book {j + 1} %{{y:.2f}}%<extra></extra>"))
+                fig.add_vline(x=c, line=dict(color=BC[j], width=1.4, dash="dot"))
+                fig.add_annotation(x=c, y=0.98 - 0.1 * k, yref="paper", xanchor="right", xshift=-6, showarrow=False,
+                                   text=f"<b>Book {j + 1} VaR</b>  {usd(-c)}", font=dict(size=11.5, color=BC[j]),
+                                   bgcolor=P["card"], bordercolor=f"rgba({_rgb(BC[j])},.4)", borderwidth=1, borderpad=5)
         fig.add_vline(x=0, line=dict(color=P["grid"], width=1))
-        sh(f"Simulated one-day P&L · {n:,} paths")
-        show(fig, P, 560, hovermode="x unified",
+        sh(f"Simulated one-day P&L · {n:,} paths" + (" · same shocks for every book" if len(act) > 1 else ""))
+        show(fig, P, 560, legend=len(act) > 1, hovermode="x unified",
              xaxis=dict(title="P&L (USD)", tickformat="$,.0f", showgrid=False, hoverformat="$,.0f"),
-             yaxis=dict(ticksuffix="%", showgrid=True, griddash="dot", range=[0, y.max() * 1.15], zeroline=False))
+             yaxis=dict(ticksuffix="%", showgrid=True, griddash="dot", range=[0, ymax * 1.15], zeroline=False))
 
     elif view == "Tail":
-        a, b = st.columns([1, 1.5], gap="medium")
-        adds = [(m, v) for m, v, l in zip(MKTS, S["comp"], live) if l and v > 0]
-        with a:
-            sh("Share of tail")
-            fig = go.Figure(go.Pie(labels=[NAMES[m] for m, _ in adds], values=[v for _, v in adds], hole=.68, sort=True,
-                                   marker=dict(colors=[MCOL[m] for m, _ in adds], line=dict(color=P["card"], width=3)),
-                                   textinfo="percent", textfont=dict(size=11, color="#fff"),
-                                   hovertemplate="<b>%{label}</b><br>%{value:$,.0f} · %{percent}<extra></extra>"))
-            fig.add_annotation(text=f"<span style='font-size:10px;color:{P['dim']}'>CVaR</span><br><b>{usd(S['cvar'])}</b>",
-                               showarrow=False, font=dict(size=18, color=P["ink"]))
-            show(fig, P, 380, legend=True, legend_y=-0.05, legend_x=0.5, legend_xanchor="center")
-        with b:
-            sh("Component CVaR")
-            fig = go.Figure(go.Bar(x=[f"{m}" for m in MKTS], y=S["comp"],
-                                   marker=dict(color=[MCOL[m] if l else P["mute"] for m, l in zip(MKTS, live)], cornerradius=6),
-                                   text=[usdk(v) if l else "" for v, l in zip(S["comp"], live)], textposition="outside",
-                                   cliponaxis=False, textfont=dict(size=10.5, color=P["ink"]),
-                                   customdata=[NAMES[m] for m in MKTS],
-                                   hovertemplate="<b>%{customdata}</b><br>%{y:$,.0f}<extra></extra>"))
+        if len(act) == 1:
+            S, pos = R0["S"], R0["pos"]
+            live = pos != 0
+            a, b = st.columns([1, 1.5], gap="medium")
+            adds = [(m, v) for m, v, l in zip(MKTS, S["comp"], live) if l and v > 0]
+            with a:
+                sh("Share of tail")
+                fig = go.Figure(go.Pie(labels=[NAMES[m] for m, _ in adds], values=[v for _, v in adds], hole=.68, sort=True,
+                                       marker=dict(colors=[MCOL[m] for m, _ in adds], line=dict(color=P["card"], width=3)),
+                                       textinfo="percent", textfont=dict(size=11, color="#fff"),
+                                       hovertemplate="<b>%{label}</b><br>%{value:$,.0f} · %{percent}<extra></extra>"))
+                fig.add_annotation(text=f"<span style='font-size:10px;color:{P['dim']}'>CVaR</span><br><b>{usd(S['cvar'])}</b>",
+                                   showarrow=False, font=dict(size=18, color=P["ink"]))
+                show(fig, P, 380, legend=True, legend_y=-0.05, legend_x=0.5, legend_xanchor="center")
+            with b:
+                sh("Component CVaR")
+                fig = go.Figure(go.Bar(x=MKTS, y=S["comp"],
+                                       marker=dict(color=[MCOL[m] if l else P["mute"] for m, l in zip(MKTS, live)], cornerradius=6),
+                                       text=[usdk(v) if l else "" for v, l in zip(S["comp"], live)], textposition="outside",
+                                       cliponaxis=False, textfont=dict(size=10.5, color=P["ink"]), customdata=[NAMES[m] for m in MKTS],
+                                       hovertemplate="<b>%{customdata}</b><br>%{y:$,.0f}<extra></extra>"))
+                fig.add_hline(y=0, line=dict(color=P["grid"], width=1))
+                show(fig, P, 380, bargap=.4, xaxis=dict(showgrid=False), yaxis=dict(tickformat="$,.0f", griddash="dot"))
+        else:
+            sh("Component CVaR by book")
+            fig = go.Figure()
+            for j in act:
+                fig.add_trace(go.Bar(x=MKTS, y=RR[j]["S"]["comp"], name=f"Book {j + 1}", marker=dict(color=BC[j], cornerradius=5),
+                                     customdata=[NAMES[m] for m in MKTS],
+                                     hovertemplate=f"Book {j + 1} · %{{customdata}}<br>%{{y:$,.0f}}<extra></extra>"))
             fig.add_hline(y=0, line=dict(color=P["grid"], width=1))
-            show(fig, P, 380, bargap=.4, xaxis=dict(showgrid=False), yaxis=dict(tickformat="$,.0f", griddash="dot"))
-        sh("VaR and CVaR by window")
-        wrows = R["wrows"]
+            show(fig, P, 380, legend=True, barmode="group", bargap=.3, bargroupgap=.06,
+                 xaxis=dict(showgrid=False), yaxis=dict(tickformat="$,.0f", griddash="dot"))
+        sh("VaR by window" + (" and book" if len(act) > 1 else " and CVaR"))
         fig = go.Figure()
-        for j, (lab, col) in enumerate([("VaR", P["acc2"]), ("CVaR", P["hi"])]):
-            fig.add_trace(go.Bar(x=[r[0] for r in wrows], y=[r[j + 1] for r in wrows], name=lab,
-                                 marker=dict(color=col, cornerradius=6), text=[usdk(r[j + 1]) for r in wrows],
-                                 textposition="outside", cliponaxis=False, textfont=dict(size=10.5, color=P["ink"]),
-                                 hovertemplate=f"{lab} %{{y:$,.0f}}<extra></extra>"))
+        if len(act) == 1:
+            wrows = R0["wrows"]
+            for i, (lab, col) in enumerate([("VaR", P["acc2"]), ("CVaR", P["hi"])]):
+                fig.add_trace(go.Bar(x=[r[0] for r in wrows], y=[r[i + 1] for r in wrows], name=lab,
+                                     marker=dict(color=col, cornerradius=6), text=[usdk(r[i + 1]) for r in wrows],
+                                     textposition="outside", cliponaxis=False, textfont=dict(size=10.5, color=P["ink"]),
+                                     hovertemplate=f"{lab} %{{y:$,.0f}}<extra></extra>"))
+        else:
+            for j in act:
+                wrows = RR[j]["wrows"]
+                fig.add_trace(go.Bar(x=[r[0] for r in wrows], y=[r[1] for r in wrows], name=f"Book {j + 1}",
+                                     marker=dict(color=BC[j], cornerradius=6), text=[usdk(r[1]) for r in wrows],
+                                     textposition="outside", cliponaxis=False, textfont=dict(size=10.5, color=P["ink"]),
+                                     hovertemplate=f"Book {j + 1} VaR %{{y:$,.0f}}<extra></extra>"))
         show(fig, P, 320, legend=True, barmode="group", bargap=.45, bargroupgap=.08,
              xaxis=dict(showgrid=False), yaxis=dict(tickformat="$,.0f", griddash="dot"))
 
     elif view == "Correlation":
         a, b = st.columns([1.1, 1], gap="medium")
-        cm = R["cm"]
+        cm = R0["cm"]
         k = len(MKTS)
         z = [[cm[i][j] if j < i else None for j in range(k - 1)] for i in range(1, k)]
         with a:
@@ -539,7 +598,7 @@ def monte_carlo():
                  yaxis=dict(showgrid=False, autorange="reversed", scaleanchor="x", constrain="domain"))
         with b:
             sh("Annualised volatility")
-            vols = R["vols"]
+            vols = R0["vols"]
             fig = go.Figure()
             for wn, op in zip(WINDOWS, [1, .6, .3]):
                 fig.add_trace(go.Bar(x=MKTS, y=vols[wn], name=wn, marker=dict(color=f"rgba({P['acc_rgb']},{op})", cornerradius=5),
@@ -553,25 +612,31 @@ def monte_carlo():
         fig = go.Figure()
         for r_, col in zip([.6, .4, .2, .1, 0], P["divc"]):
             yv = np.sqrt((1 + (nx - 1) * r_) / nx) * 100
-            fig.add_trace(go.Scatter(x=nx, y=yv, mode="lines", line=dict(color=col, width=1.8, shape="spline"),
+            fig.add_trace(go.Scatter(x=nx, y=yv, mode="lines", line=dict(color=col, width=1.8, shape="spline"), showlegend=False,
                                      hovertemplate=f"ρ {r_:.0%} · %{{x:.0f}} bets → %{{y:.0f}}%<extra></extra>"))
             fig.add_annotation(x=20, y=yv[-1], xanchor="left", xshift=8, showarrow=False, text=f"<b>ρ {r_:.0%}</b>",
                                font=dict(size=11, color=col))
-        if S["rho"] is not None:
-            fig.add_trace(go.Scatter(x=nx, y=np.sqrt(np.clip(1 + (nx - 1) * S["rho"], 0, None) / nx) * 100, mode="lines",
-                                     line=dict(color=P["hi"], width=2, dash="dot", shape="spline"),
-                                     hovertemplate=f"book ρ {S['rho']:.0%} · %{{x:.0f}} bets → %{{y:.0f}}%<extra></extra>"))
-        fig.add_trace(go.Scatter(x=[S["n"]], y=[S["r"] * 100], mode="markers", hoverinfo="skip",
-                                 marker=dict(size=34, color=f"rgba({P['hi_rgb']},.15)")))
-        fig.add_trace(go.Scatter(x=[S["n"]], y=[S["r"] * 100], mode="markers+text", text=["<b>Book</b>"],
-                                 textposition="middle right", textfont=dict(size=12, color=P["hi"]),
-                                 marker=dict(size=14, color=P["hi"], line=dict(color="#fff", width=2.5)),
-                                 hovertemplate=f"{S['eff']:.1f} independent bets · %{{y:.0f}}% of undiversified risk<extra></extra>"))
+        for j in act:
+            S = RR[j]["S"]
+            col = P["hi"] if len(act) == 1 else BC[j]
+            lab = "Book" if len(act) == 1 else f"Book {j + 1}"
+            fig.add_trace(go.Scatter(x=[S["n"]], y=[S["r"] * 100], mode="markers", hoverinfo="skip", showlegend=False,
+                                     marker=dict(size=34, color=f"rgba({_rgb(col)},.15)")))
+            fig.add_trace(go.Scatter(x=[S["n"]], y=[S["r"] * 100], mode="markers+text", text=[f"<b>{lab}</b>"], showlegend=False,
+                                     textposition="middle right", textfont=dict(size=12, color=col),
+                                     marker=dict(size=14, color=col, line=dict(color="#fff", width=2.5)),
+                                     hovertemplate=f"{lab}: {S['eff']:.1f} independent bets · %{{y:.0f}}% of undiversified risk<extra></extra>"))
         show(fig, P, 560, xaxis=dict(title="Positions", tickvals=list(range(1, 21)), range=[.6, 22.5], showgrid=False),
              yaxis=dict(title="Risk vs undiversified", ticksuffix="%", range=[0, 105], griddash="dot"))
 
     else:
-        sh("Position breakdown")
+        jb = act[0]
+        if len(act) > 1:
+            jb = int(seg("Book", [f"Book {j + 1}" for j in act], f"Book {act[0] + 1}", "mc_bk_sel")[-1]) - 1
+        R = RR[jb]
+        S, pos, exp = R["S"], R["pos"], R["exp"]
+        live = pos != 0
+        sh(f"Position breakdown · Book {jb + 1}")
         body = ""
         for i, m in enumerate(MKTS):
             if not live[i]:
