@@ -1,4 +1,4 @@
-"""Ten Thousand Tomorrows: Monte Carlo VaR, funding optimiser and regime monitor in one app."""
+"""Ten Thousand Tomorrows: Monte Carlo VaR, physical book risk and regime monitor in one app."""
 import hmac
 import os
 from pathlib import Path
@@ -47,7 +47,6 @@ DARK = dict(bg="#0e1013", card="#161a1f", ink="#eef2f6", text="#cdd5de", dim="#7
             mute="#2a3038", mid="#2b3a46", negs="#4a2c27", poss="#3d5566", pos="#c3d1de", neg="#d9826c",
             divc=["#2f363f", "#46505b", "#5f6b78", "#7f8c99", "#a9b6c3"])
 DARK_MCOL = {"KC": "#c9d4df", "RC": "#d9826c", "CC": "#d8b97c", "LCC": "#7f93a8", "SB": "#8fb3a6", "CT": "#a99bc4", "LSU": "#e3c890"}
-DARK_LCAT = ["#d8b97c", "#c3d1de", "#7f93a8", "#d9826c"]
 DARK_CSS = Template("""<style>
 [data-testid="stAppViewContainer"] p,[data-testid="stAppViewContainer"] li,[data-testid="stSidebar"] p{color:$text}
 [data-testid="stHeader"] *{color:$dim}
@@ -336,7 +335,7 @@ def password_gate():
         secret = os.environ.get("ADS_APP_PASSWORD", "")
     st.markdown(GATE_CSS, unsafe_allow_html=True)
     html("<div class='gate'><div class='g-k'>Private · Risk Desk</div><div class='g-t'>Ten Thousand Tomorrows</div>"
-         "<div class='g-s'>Monte Carlo · Optimiser · Regimes</div><div class='g-l'></div></div>")
+         "<div class='g-s'>Monte Carlo · Physical · Regimes</div><div class='g-l'></div></div>")
     _, mid, _ = st.columns([1, 1.05, 1])
     with mid:
         with st.form("gate", border=False):
@@ -359,7 +358,7 @@ with h1:
     html(f"<div class='brand'>Ten Thousand Tomorrows</div><div class='brand-s'>{ASOF:%d %b %Y}</div>")
 with h2:
     with st.container(key="navbox"):
-        nav = seg("Tool", ["Monte Carlo", "Physical", "Optimiser", "Regimes"], "Monte Carlo", "nav", label_visibility="collapsed")
+        nav = seg("Tool", ["Monte Carlo", "Physical", "Regimes"], "Monte Carlo", "nav", label_visibility="collapsed")
 html("<hr>")
 
 
@@ -575,182 +574,6 @@ def monte_carlo():
              "<td>100%</td></tr></table>")
 
 
-# ════════════════════════════════════════════════════════════════════ OPTIMISER (LP)
-LP_DEFAULT = pd.DataFrame({
-    "Source": ["Buyer prepayment", "Bank loan", "Revolving credit", "Own cash"],
-    "Rate %": [7.5, 6.0, 7.0, 15.0],
-    "Cap €m": [5.0, None, 4.0, None],
-    "Type": E.TYPES,
-})
-LCAT = ["#b8893b", "#1f4d3a", "#7fa58f", "#b5543c"]
-if THEME == "Dark":
-    LCAT = DARK_LCAT
-
-
-@st.cache_data(max_entries=32, show_spinner=False)
-def lp_all(df, need, mult, ltv):
-    base = E.lp_solve(df, need, mult, ltv)
-    if base is None:
-        return None, None, None
-    lev = E.lp_levers(df, need, mult, ltv, base)
-    grid = np.round(np.linspace(max(need * .25, .5), need * 2, 48), 3)
-    recs = [[g, *r["x"], r["cost"] / g * 100, r["marginal"] * 100] for g in grid if (r := E.lp_solve(df, g, mult, ltv))]
-    return base, lev, recs
-
-
-def optimiser():
-    ss = st.session_state
-    ss.setdefault("lp", {"need": 12.0, "mult": 2.0, "ltv": 60, "src": LP_DEFAULT.copy()})
-    ss.setdefault("lp_v", 0)
-    i = ss.lp
-
-    @st.dialog("Financing inputs", width="large")
-    def lp_dialog():
-        v = ss.lp_v
-        c1, c2 = st.columns([1.5, 1], gap="large")
-        with c1:
-            src = st.data_editor(i["src"], key=f"lp_ed{v}", hide_index=True, width="stretch",
-                                 column_order=["Source", "Rate %", "Cap €m"], column_config={
-                                     "Source": st.column_config.TextColumn(disabled=True),
-                                     "Rate %": st.column_config.NumberColumn(format="%.2f", min_value=0.0, max_value=100.0, step=.25),
-                                     "Cap €m": st.column_config.NumberColumn(format="%.1f", min_value=0.0)})
-            need = st.number_input("Cargo to finance (€m)", 1.0, 500.0, i["need"], .5, key=f"lp_need{v}")
-        with c2:
-            mult = st.slider("Bank rule · debt ≤ × own cash", .5, 6.0, i["mult"], .25, format="%.2fx", key=f"lp_mult{v}")
-            ltv = st.slider("Bank lends % of cargo not prepaid", 0, 100, i["ltv"], 5, format="%d%%", key=f"lp_ltv{v}")
-            if st.button("Solve", type="primary", width="stretch"):
-                ss.lp = {"need": need, "mult": mult, "ltv": ltv, "src": src.copy()}
-                ss.lp_v += 1
-                st.rerun()
-            if st.button("Reset", width="stretch"):
-                ss.lp = {"need": 12.0, "mult": 2.0, "ltv": 60, "src": LP_DEFAULT.copy()}
-                ss.lp_v += 1
-                st.rerun()
-
-    with st.sidebar:
-        html("<div class='sbh'>Cocoa cargo · funding</div>")
-        if st.button("Inputs", width="stretch"):
-            lp_dialog()
-        html(f"<div class='sbh'>Rules</div>"
-             f"<div class='sbr'><span>To finance</span><span>€{i['need']:g}m</span></div>"
-             f"<div class='sbr'><span>Leverage</span><span>{i['mult']:g}× own cash</span></div>"
-             f"<div class='sbr'><span>Loan to value</span><span>{i['ltv']}%</span></div>"
-             "<div class='sbh'>Sources</div>"
-             + "".join(f"<div class='sbr'><span>{s}</span><span>{r:g}%{'' if pd.isna(c) else f' · ≤ €{c:g}m'}</span></div>"
-                       for s, r, c in zip(i["src"]["Source"], i["src"]["Rate %"], i["src"]["Cap €m"])))
-
-    need, mult, ltv = i["need"], i["mult"], i["ltv"] / 100
-    df = i["src"].dropna(subset=["Rate %"]).copy().reset_index(drop=True)
-    df["Cap €m"] = pd.to_numeric(df["Cap €m"], errors="coerce")
-    base, lev, recs = lp_all(df, need, mult, ltv)
-    if base is None:
-        st.error("No feasible mix under these caps and rules.")
-        return
-    df["Amount"] = base["x"]
-    df["Cost €k"] = df["Amount"] * df["Rate %"] * 10
-    df["Real %"] = E.lp_real_cost(df, mult, ltv, base["lev_binding"], base["ltv_binding"])
-    df["Col"] = LCAT[:len(df)]
-    blended, marg = base["cost"] / need, base["marginal"]
-    top = lev.iloc[-1] if len(lev) else None
-    binding = (["Leverage"] if base["lev_binding"] else []) + (["Loan to value"] if base["ltv_binding"] else []) \
-        + [f"{s} cap" for s in base["caps_binding"]]
-
-    html(f"<div class='title'>Financing <b>€{need:g}m</b> cocoa cargo costs <b>€{base['cost']:.2f}m</b> a year</div>")
-    kpis([("Blended rate", f"{blended:.2%}", f"€{base['cost'] * 1000:,.0f}k a year", True),
-          ("Next €1m", f"{marg:.2%}", "hurdle for new trades", False),
-          ("Rules binding", f"{len(binding)}", " · ".join(binding) or "none", False),
-          ("Best lever", f"€{top['Saving €k']:,.1f}k" if top is not None else "—",
-           top["Lever"] if top is not None else "", False)])
-
-    a, b = st.columns([1.5, 1], gap="medium")
-    with a:
-        sh("Optimal mix")
-        r = df.iloc[::-1]
-        fig = go.Figure(go.Bar(x=r["Amount"], y=[f"{s}  ·  {v:g}%" for s, v in zip(r["Source"], r["Rate %"])], orientation="h",
-                               marker=dict(color=r["Col"], cornerradius=6), text=[f"€{v:.2f}m" for v in r["Amount"]],
-                               textposition="outside", cliponaxis=False, textfont=dict(color=P["ink"], size=11.5),
-                               customdata=np.c_[r["Cost €k"], r["Real %"]],
-                               hovertemplate="<b>%{y}</b><br>€%{x:.2f}m · €%{customdata[0]:,.0f}k a year"
-                                             "<br>real %{customdata[1]:.2f}%<extra></extra>"))
-        show(fig, P, 340, xaxis=dict(title="€m", range=[0, df["Amount"].max() * 1.25], griddash="dot"),
-             yaxis=dict(showgrid=False), bargap=.35)
-    with b:
-        sh("Where the cost goes")
-        p = df[df["Cost €k"] > .05]
-        fig = go.Figure(go.Pie(labels=p["Source"], values=p["Cost €k"], hole=.68, sort=False,
-                               marker=dict(colors=p["Col"], line=dict(color=P["card"], width=3)),
-                               textinfo="percent", textfont=dict(color="#fff", size=11),
-                               hovertemplate="<b>%{label}</b><br>€%{value:,.0f}k · %{percent}<extra></extra>"))
-        fig.add_annotation(text=f"<b>€{base['cost']:.2f}m</b><br><span style='font-size:10px;color:{P['dim']}'>per year</span>",
-                           showarrow=False, font=dict(size=20, color=P["ink"]))
-        show(fig, P, 340, legend=True, legend_y=-0.05, legend_x=.5, legend_xanchor="center")
-
-    a, b = st.columns(2, gap="medium")
-    with a:
-        sh("Headline vs real rate")
-        r = df.sort_values("Real %", ascending=False)
-        fig = go.Figure()
-        for _, row in r.iterrows():
-            fig.add_trace(go.Scatter(x=[row["Rate %"], row["Real %"]], y=[row["Source"]] * 2, mode="lines",
-                                     line=dict(color=P["mute"], width=5), hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=r["Rate %"], y=r["Source"], mode="markers", name="Headline",
-                                 marker=dict(size=15, color=P["card"], line=dict(color=P["acc"], width=2)),
-                                 hovertemplate="headline %{x:.2f}%<extra></extra>"))
-        fig.add_trace(go.Scatter(x=r["Real %"], y=r["Source"], mode="markers+text", name="Real",
-                                 marker=dict(size=15, color=list(r["Col"])), text=[f"   {v:.2f}%" for v in r["Real %"]],
-                                 textposition="middle right", textfont=dict(color=P["ink"], size=11),
-                                 hovertemplate="real %{x:.2f}%<extra></extra>"))
-        show(fig, P, 320, legend=True, xaxis=dict(ticksuffix="%", griddash="dot"), yaxis=dict(showgrid=False))
-    with b:
-        sh("Value of loosening each rule")
-        if lev.empty:
-            st.info("No caps or rules to loosen.")
-        else:
-            mx = lev["Saving €k"].max()
-            fig = go.Figure(go.Bar(x=lev["Saving €k"], y=lev["Lever"], orientation="h",
-                                   marker=dict(color=[P["acc"] if v == mx and v > 0 else (P["hi"] if v > .5 else P["mute"])
-                                                      for v in lev["Saving €k"]], cornerradius=6),
-                                   text=[f"€{v:,.1f}k" for v in lev["Saving €k"]], textposition="outside", cliponaxis=False,
-                                   textfont=dict(color=P["ink"], size=11.5),
-                                   hovertemplate="<b>%{y}</b><br>saves €%{x:,.1f}k a year<extra></extra>"))
-            show(fig, P, 320, xaxis=dict(title="€k saved a year", range=[0, max(mx * 1.3, 1)], griddash="dot"),
-                 yaxis=dict(showgrid=False), bargap=.4)
-
-    sh("As the cargo grows")
-    if recs:
-        sens = pd.DataFrame(recs, columns=["Need", *df["Source"], "Blended", "Marginal"])
-        a, b = st.columns(2, gap="medium")
-        with a:
-            fig = go.Figure()
-            for s, col in zip(df["Source"], df["Col"]):
-                fig.add_trace(go.Scatter(x=sens["Need"], y=sens[s], name=s, stackgroup="one", mode="lines",
-                                         line=dict(width=.6, color=col), fillcolor=col, hovertemplate="€%{y:.2f}m"))
-            fig.add_vline(x=need, line=dict(color=P["dim"], dash="dot", width=1))
-            show(fig, P, 340, legend=True, hovermode="x unified",
-                 xaxis=dict(title="Cargo to finance (€m)", tickprefix="€", ticksuffix="m", showgrid=False),
-                 yaxis=dict(title="€m by source", griddash="dot"))
-        with b:
-            fig = go.Figure()
-            fig.add_trace(go.Scatter(x=sens["Need"], y=sens["Blended"], name="Blended", line=dict(color=P["acc"], width=2.6),
-                                     hovertemplate="%{y:.2f}%"))
-            fig.add_trace(go.Scatter(x=sens["Need"], y=sens["Marginal"], name="Next €", line=dict(color=P["hi"], width=2.2, shape="hv"),
-                                     hovertemplate="%{y:.2f}%"))
-            fig.add_vline(x=need, line=dict(color=P["dim"], dash="dot", width=1))
-            show(fig, P, 340, legend=True, hovermode="x unified",
-                 xaxis=dict(title="Cargo to finance (€m)", tickprefix="€", ticksuffix="m", showgrid=False),
-                 yaxis=dict(title="Rate", ticksuffix="%", griddash="dot"))
-
-    sh("The programme")
-    a, b = st.columns([1, 1], gap="large")
-    with a:
-        chips = [("Leverage", base["lev_binding"]), ("Loan to value", base["ltv_binding"])] + \
-                [(f"{s} cap", s in base["caps_binding"]) for s, c in zip(df["Source"], df["Cap €m"]) if not pd.isna(c)]
-        html("<div class='chips'>" + "".join(f"<span class='chip{' on' if on else ''}'>{t}</span>" for t, on in chips) + "</div>")
-    with b:
-        st.latex(r"\min \textstyle\sum_i r_i x_i \quad \text{s.t.}\quad \sum_i x_i = N,\; 0 \le x_i \le \bar{x}_i")
-        st.latex(r"x_{\text{loan}} \le a\,(N - x_{\text{prepay}}),\qquad x_{\text{loan}} + x_{\text{rev}} \le k\,x_{\text{equity}}")
-
-
 # ════════════════════════════════════════════════════════════════════ REGIMES (HMM)
 @st.cache_resource(ttl=3600, show_spinner="Loading regimes")
 def hmm_all(asof):
@@ -893,4 +716,4 @@ def regimes():
 
 # ════════════════════════════════════════════════════════════════════ router
 {"Monte Carlo": monte_carlo, "Physical": lambda: AP.main(embedded=True, dark=THEME == "Dark"),
- "Optimiser": optimiser, "Regimes": regimes}[nav]()
+ "Regimes": regimes}[nav]()
