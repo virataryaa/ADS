@@ -100,6 +100,9 @@ html,body,[class*="css"],[data-testid="stAppViewContainer"],.stMarkdown,button,i
 hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!important}
 
 .brand{font-size:26px;font-weight:800;color:$ink;letter-spacing:-.02em;line-height:1.05}
+.brand-n{display:inline-flex;align-items:center;gap:10px;margin-top:9px;font-size:9.5px;font-weight:700;letter-spacing:.46em;text-transform:uppercase;color:$dim;opacity:.85;transition:opacity .3s,letter-spacing .4s}
+.brand-n::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,rgba($hi_rgb,0),$hi)}
+.brand-n:hover{opacity:1;letter-spacing:.5em}
 .brand-s{font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:$dim;margin-top:6px}
 .sbh{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:$ink;margin:18px 0 6px}
 .sbr{display:flex;justify-content:space-between;font-size:12.5px;color:$dim;padding:5px 0;border-bottom:1px solid $line}
@@ -287,7 +290,7 @@ if THEME == "Dark":
     st.markdown(DARK_CSS.substitute(P), unsafe_allow_html=True)
 h1, h2 = st.columns([1, 1.25], vertical_alignment="center")
 with h1:
-    html(f"<div class='brand'>Ten Thousand Tomorrows</div><div class='brand-s'>{ASOF:%d %b %Y}</div>")
+    html("<div class='brand'>Ten Thousand Tomorrows</div><div class='brand-n'>Virat Arya</div>")
 with h2:
     with st.container(key="navbox"):
         nav = seg("Tool", ["Monte Carlo", "Optimiser", "Regimes"], "Monte Carlo", "nav", label_visibility="collapsed")
