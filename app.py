@@ -76,6 +76,14 @@ div[role="dialog"]{background:$card!important;color:$text}
 [data-testid="stAlert"]{background:$card!important;color:$text}
 [data-testid="stDataFrame"],[data-testid="stDataEditor"]{filter:invert(.91) hue-rotate(180deg) contrast(.92) brightness(1.02);border-color:rgba(205,220,235,.25)!important}
 div[role="dialog"] h2,div[role="dialog"] h2 *{color:$ink!important}
+[data-testid="stExpander"] details{background:$card!important;border:1px solid $line!important;border-radius:16px!important;overflow:hidden}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] details>div:first-child{background:$card!important;color:$ink!important}
+[data-testid="stExpander"] summary:hover{background:rgba($acc_rgb,.08)!important}
+[data-testid="stExpander"] summary p,[data-testid="stExpander"] summary span{color:$ink!important}
+[data-testid="stExpander"] summary svg{fill:$hi!important;color:$hi!important}
+[data-testid="stExpanderDetails"]{background:$card!important}
+[data-testid="stExpander"] .katex,[data-testid="stExpander"] .katex *{color:$ink}
+[data-testid="stExpander"] .mm-h{color:$hi}
 </style>""")
 
 # ════════════════════════════════════════════════════════════════════ theme
