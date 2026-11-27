@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import engine as E
+import methods
 
 if __name__ == "__main__":
     st.set_page_config(page_title="Physical Book Risk", layout="wide", initial_sidebar_state="expanded")
@@ -255,18 +256,18 @@ SHTIPS = {
 }
 
 
-def tip(key, table):
+def tip(key, table, what=None):
     if key in table:
         table = {key: table[key]}
     for k, (w, y) in table.items():
         if key.startswith(k) or k in key:
-            return f"<span class='tip'><span class='t'>{key.split(' · ')[0]}</span><span class='w'>{w}</span><span class='y'><b>Why it matters:</b> {y}</span></span>"
+            return f"<span class='tip'><span class='t'>{key.split(' · ')[0]}</span><span class='w'>{what or w}</span><span class='y'><b>Why it matters:</b> {y}</span></span>"
     return ""
 
 
 def sh(t, cap=None):
-    tp = tip(t, SHTIPS)
-    html(f"<div class='sh'>{t}{'<span class=\'i\'>i</span>' if tp else ''}{tp}</div>" + (f"<div class='cap'>{cap}</div>" if cap else ""))
+    tp = tip(t, SHTIPS, cap)
+    html(f"<div class='sh'>{t}{'<span class=\'i\'>i</span>' if tp else ''}{tp}</div>")
 
 
 def kpis(items):
@@ -443,7 +444,7 @@ def main(embedded=False, dark=None):
     if dark is None:
         with st.sidebar:
             html("<div class='sbh' style='margin-top:4px'>Theme</div>")
-            dark = seg("Theme", ["Light", "Dark"], "Light", "theme", label_visibility="collapsed") == "Dark"
+            dark = seg("Theme", ["Light", "Dark"], "Dark", "theme", label_visibility="collapsed") == "Dark"
     P = DARK if dark else LIGHT
     MCOL.clear(); MCOL.update(DARK_MCOL if dark else LIGHT_MCOL)
     BCOL.clear(); BCOL.update(DARK_BCOL if dark else LIGHT_BCOL)
@@ -471,8 +472,6 @@ def main(embedded=False, dark=None):
             f_fat = st.toggle("Fat tails", value=ss.cfg["t_df"] is not None)
             if st.form_submit_button("Run simulation", type="primary", width="stretch"):
                 ss.cfg = dict(win=f_win, n=f_n, t_df=5 if f_fat else None)
-        html("<div class='note'>Futures returns are real market data. The physical contracts, differentials and margins are "
-             "demo assumptions. Edit them in the Book tab.</div>")
 
     ph, hd, pr = book_frames()
     cfg = ss.cfg
@@ -520,9 +519,6 @@ def main(embedded=False, dark=None):
             lim = max(abs(v) for v in vals) * 1.35
             show(fig, 300, xaxis=dict(tickformat="$,.0f", griddash="dot", range=[-lim, lim]), yaxis=dict(autorange="reversed"),
                  margin=dict(t=10, b=30, l=10, r=20))
-            hed = 1 - R["var_flat"] / R["var_comp"]["Physical"] if R["var_comp"]["Physical"] else 0
-            html(f"<div class='note'>On its own the physical book would risk <b>{usd(R['var_comp']['Physical'])}</b>. With hedges the "
-                 f"flat-price risk drops to <b>{usd(R['var_flat'])}</b> ({hed:.0%} hedged). The <b>basis</b> left behind cannot be hedged with futures.</div>")
 
     # ───────────────────────────────────────────── Exposure
     elif tab == "Exposure":
@@ -555,8 +551,6 @@ def main(embedded=False, dark=None):
                                  marker=dict(size=11, color=P["hi"], line=dict(color="#fff", width=2)), line=dict(color=P["hi"], width=1.5, dash="dot")))
         fig.add_hline(y=0, line=dict(color=P["grid"]))
         show(fig, 360, legend=True, barmode="relative", bargap=.4, yaxis=dict(title="Lots", griddash="dot"), xaxis=dict(showgrid=False))
-        html("<div class='note'>Each fixed-price contract is mapped to the first futures month on or after its shipment month. "
-             "A net that is flat in total but not by month is a spread (calendar) risk.</div>")
 
     # ───────────────────────────────────────────── Basis
     elif tab == "Basis":
@@ -580,9 +574,6 @@ def main(embedded=False, dark=None):
                                marker=dict(color=[P["hi"] if R["basis_contract"][i][1] > 0 else P["acc2"] for i in order], cornerradius=6),
                                hovertemplate="%{x}<br>%{y:$,.0f}<extra></extra>"))
         show(fig, 320, xaxis=dict(showgrid=False, tickangle=-25), yaxis=dict(tickformat="$,.0f", griddash="dot"))
-        html("<div class='note'>Futures hedge flat price, not the origin premium. Long physical is long the differential, "
-             "short sales are short it, so buys and sales in the same market partly offset. PTBF contracts carry basis risk even "
-             "though they have no flat-price delta.</div>")
 
     # ───────────────────────────────────────────── Cash calls
     elif tab == "Cash calls":
@@ -614,8 +605,6 @@ def main(embedded=False, dark=None):
                                    text=[usdk(v) for v in imv], textposition="outside", cliponaxis=False,
                                    hovertemplate="%{x}: %{y:$,.0f}<extra></extra>"))
             show(fig, 300, xaxis=dict(showgrid=False), yaxis=dict(tickformat="$,.0f", griddash="dot"))
-            html("<div class='note'>The trap: a rally makes short hedges pay variation margin in cash today, while the matching gain "
-                 "on physical stock only shows up when the cocoa or coffee is sold. Hedged is not the same as funded.</div>")
         sh("Cumulative cash over the next 20 trading days · 5,000 paths", "VM added up day by day on 5,000 paths. <b>Red dotted</b> = the 1% bad path: how deep the cash hole can get by each day.")
         B, x = CP["b"], np.arange(CP["b"].shape[1])
         fig = go.Figure()
@@ -628,8 +617,6 @@ def main(embedded=False, dark=None):
         fig.add_hline(y=0, line=dict(color=P["grid"]))
         show(fig, 420, legend=True, hovermode="x unified", xaxis=dict(title="Trading days ahead", showgrid=False),
              yaxis=dict(title="Cumulative cash in (+) / out (−), USD", tickformat="$,.0f", griddash="dot"))
-        html("<div class='note'>Only futures (hedges and prop) settle in cash. The red dotted line is the 1% path: on 1 day in 100 "
-             "the cumulative cash outflow is at least that deep by that day. Cards above show the deepest point reached, not just the end.</div>")
         with st.expander("How these numbers are calculated"):
             steps = [
                 ("Learn how prices move", f"We look at how KC, RC, CC and LCC moved each day over the last <b>{cfg['win']}</b>: how big the moves were, "
@@ -689,8 +676,7 @@ def main(embedded=False, dark=None):
                        f"<td class='{cls(c['Lots'])}'>{c['Lots']:+,.1f}</td></tr>" for _, c in ph.iterrows())
         html("<table class='tb'><tr><th>Contract</th><th>Pricing</th><th>Shipment</th><th>Futures month</th><th>Tonnes</th>"
              f"<th>Lots</th></tr>{body}</table>")
-        html(f"<div class='note'>Lots = signed tonnes ÷ tonnes per lot (KC {TPL['KC']:.1f} t, RC/CC/LCC 10 t). PTBF contracts get zero "
-             "lots until they are fixed. Margin rates are demo values: " + ", ".join(f"{m} ${v:,}" for m, v in IM_DEMO.items()) + " per lot.</div>")
+    methods.render(f"ph:{tab}")
 
 
 if __name__ == "__main__":

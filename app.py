@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import engine as E
+import methods
 import app_physical as AP
 
 st.set_page_config(page_title="Ten Thousand Tomorrows", layout="wide", initial_sidebar_state="expanded")
@@ -269,7 +270,7 @@ ASOF = RETS.index.max()
 nav = st.session_state.get("nav") or "Monte Carlo"
 with st.sidebar:
     html("<div class='sbh' style='margin-top:4px'>Theme</div>")
-    THEME = seg("Theme", ["Light", "Dark"], "Light", "theme", label_visibility="collapsed")
+    THEME = seg("Theme", ["Light", "Dark"], "Dark", "theme", label_visibility="collapsed")
 P = DARK if THEME == "Dark" else GROVE
 if THEME == "Dark":
     MCOL.update(DARK_MCOL)
@@ -572,6 +573,7 @@ def monte_carlo():
              f"<th>Component CVaR</th><th>Share of tail</th></tr>{body}<tr class='tot'><td>Total</td><td></td>"
              f"<td>{int(np.abs(pos).sum()):,}</td><td>{usd(S['gross'])}</td><td>{usd(S['sum'])}</td><td>{usd(S['cvar'])}</td>"
              "<td>100%</td></tr></table>")
+    methods.render(f"mc:{view}")
 
 
 # ════════════════════════════════════════════════════════════════════ REGIMES (HMM)
@@ -712,6 +714,7 @@ def regimes():
             for t, f, k, pr in al)
         html(f"<table class='tb'><tr><th>Date</th><th>From</th><th>To</th><th>Probability</th><th>Expected life</th>"
              f"<th>20D vol</th></tr>{rows}</table>")
+    methods.render("regimes")
 
 
 # ════════════════════════════════════════════════════════════════════ router
