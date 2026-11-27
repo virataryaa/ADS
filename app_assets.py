@@ -18,26 +18,26 @@ MKTS = ["KC", "RC", "CC", "LCC", "SB", "CT", "LSU"]
 NAMES = {m: f"Asset {i + 1}" for i, m in enumerate(MKTS)}
 TAG = {m: f"A{i + 1}" for i, m in enumerate(MKTS)}
 LOT = {"KC": 375, "RC": 10, "CC": 10, "LCC": 10, "SB": 1120, "CT": 500, "LSU": 50}
-MCOL = {"KC": "#1f4d3a", "RC": "#b5543c", "CC": "#b8893b", "LCC": "#7fa58f",
-        "SB": "#4f7a8a", "CT": "#8a6f9e", "LSU": "#d4a86a"}
+MCOL = {"KC": "#1d3f9e", "RC": "#8a94ad", "CC": "#4f74e3", "LCC": "#a9bdf0",
+        "SB": "#0f2557", "CT": "#5b6b8c", "LSU": "#c7d3f2"}
 WINDOWS = {"20D": 20, "60D": 60, "120D": 120}
 DEFAULT_BOOK = {"KC": 50, "RC": 20, "CC": 20, "LCC": 0, "SB": 20, "CT": 21, "LSU": 0}
 
 STATES = ["Calm", "Trending", "Stressed"]
-SCOL = ["#7fa58f", "#b8893b", "#b5543c"]
-SRGB = ["127,165,143", "184,137,59", "181,84,60"]
+SCOL = ["#7fa8e8", "#8a94ad", "#c4556b"]
+SRGB = ["127,168,232", "138,148,173", "196,85,107"]
 
 ICE = dict(bg="#f6f8fc", card="#ffffff", ink="#0a2463", text="#1a1f36", dim="#7a86a8", tick="#4a5578",
            line="rgba(10,36,99,.10)", grid="rgba(10,36,99,0.06)", acc="#1e3a6e", acc2="#2b4a8a",
            acc_rgb="43,74,138", hi="#7b1e3a", hi_rgb="123,30,58", wash="rgba(43,74,138,.07)",
            sb1="rgba(246,248,253,.95)", sb2="rgba(233,238,248,.92)", ring="rgba(123,30,58,.16)")
-GROVE = dict(bg="#f5f2ea", card="#fffdf8", ink="#1f3d2f", text="#23291f", dim="#8a8676", tick="#5d6455",
-             line="rgba(31,61,47,.12)", grid="rgba(31,61,47,0.07)", acc="#1f4d3a", acc2="#2f6b52",
-             acc_rgb="47,107,82", hi="#b8893b", hi_rgb="184,137,59", wash="rgba(31,77,58,.07)",
-             sb1="rgba(239,234,222,.97)", sb2="rgba(230,224,208,.95)", ring="rgba(184,137,59,.22)")
+GROVE = dict(bg="#f2f5fb", card="#ffffff", ink="#0f2557", text="#1b2540", dim="#7d88a3", tick="#56617d",
+             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#1d3f9e", acc2="#3b62d6",
+             acc_rgb="41,82,204", hi="#6b7ba3", hi_rgb="107,123,163", wash="rgba(41,82,204,.06)",
+             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(41,82,204,.18)")
 FONT = "'Plus Jakarta Sans', system-ui, sans-serif"
-GROVE.update(mute="#e3ddcf", mid="#e3ebe2", negs="#efd9cf", poss="#a9c4b1", pos="#1f4d3a", neg="#b5543c",
-             divc=["#d9d3c4", "#bfb8a6", "#a29b88", "#857e6c", "#5d6455"])
+GROVE.update(mute="#dfe5f1", mid="#dce6fb", negs="#f3dbe0", poss="#a9bdf0", pos="#1d3f9e", neg="#c4556b",
+             divc=["#d7deec", "#b7c2da", "#94a2c2", "#7383a8", "#4f5f86"])
 DARK = dict(bg="#0e1013", card="#161a1f", ink="#eef2f6", text="#cdd5de", dim="#7b8592", tick="#9ba6b3",
             line="rgba(205,220,235,.10)", grid="rgba(205,220,235,.06)", acc="#8fa5ba", acc2="#c3d1de",
             acc_rgb="159,180,199", hi="#d8b97c", hi_rgb="216,185,124", wash="rgba(159,180,199,.08)",
@@ -153,20 +153,20 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 [data-testid="stDataFrame"],[data-testid="stDataEditor"]{border:1px solid $line;border-radius:14px;overflow:hidden}
 .kpis{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .kpi{flex:1 1 150px;position:relative;overflow:hidden;border-radius:12px;padding:7px 13px 7px;
-  background:linear-gradient(180deg,#fffefb 0%,#f6f1e6 100%);border:1px solid $line;
-  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(31,61,47,.04),0 4px 12px rgba(31,61,47,.05);transition:transform .2s,box-shadow .2s}
+  background:linear-gradient(180deg,#ffffff 0%,#eef3fc 100%);border:1px solid $line;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(15,37,87,.04),0 4px 12px rgba(15,37,87,.05);transition:transform .2s,box-shadow .2s}
 .kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0))}
 .kpi::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;transform:skewX(-20deg);
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transition:left .7s ease}
-.kpi:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(31,61,47,.10)}
+.kpi:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(15,37,87,.10)}
 .kpi:hover::after{left:120%}
 .kpi .k{position:relative;font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:$dim}
 .kpi .r{position:relative;display:flex;align-items:baseline;gap:7px;margin-top:1px;white-space:nowrap}
 .kpi .v{font-size:16.5px;font-weight:800;color:$ink;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:10.5px;color:$dim;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
-.kpi.hi{background:linear-gradient(160deg,#3a7a5c 0%,$acc2 45%,$acc 100%);border:1px solid rgba(31,77,58,.6);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(31,77,58,.28)}
+.kpi.hi{background:linear-gradient(160deg,#5a80ee 0%,$acc2 45%,$acc 100%);border:1px solid rgba(29,63,158,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(29,63,158,.28)}
 .kpi.hi::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
 .kpi.hi::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0))}
 .kpi.hi .k,.kpi.hi .s{color:rgba(255,255,255,.72)}.kpi.hi .v{color:#fff}
@@ -186,7 +186,7 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .tb tr:last-child td{border-bottom:none}
 .tb tr.tot td{font-weight:800;color:$ink;background:$wash}
 .tb .bar{display:inline-block;vertical-align:middle;height:6px;border-radius:3px;margin-right:8px}
-.tb .z{color:#c9c2b0}
+.tb .z{color:#c3cad8}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
 
 /* chips */
@@ -600,7 +600,7 @@ LP_DEFAULT = pd.DataFrame({
     "Cap €m": [5.0, None, 4.0, None],
     "Type": E.TYPES,
 })
-LCAT = ["#b8893b", "#1f4d3a", "#7fa58f", "#b5543c"]
+LCAT = ["#b8893b", "#1f4d3a", "#7fa58f", "#c4556b"]
 if THEME == "Dark":
     LCAT = DARK_LCAT
 

@@ -22,8 +22,8 @@ TPL = {"KC": 17.0097, "RC": 10.0, "CC": 10.0, "LCC": 10.0}          # tonnes per
 FMONTHS = {"KC": "HKNUZ", "RC": "FHKNUX", "CC": "HKNUZ", "LCC": "HKNUZ"}
 MCODE = dict(F=1, G=2, H=3, J=4, K=5, M=6, N=7, Q=8, U=9, V=10, X=11, Z=12)
 IM_DEMO = {"KC": 11_000, "RC": 2_500, "CC": 6_000, "LCC": 4_500}    # USD per lot, demo
-MCOL = {"KC": "#1f4d3a", "RC": "#b5543c", "CC": "#b8893b", "LCC": "#7fa58f"}
-BCOL = {"Physical": "#2f6b52", "Hedges": "#7fa58f", "Basis": "#b8893b", "Prop": "#b5543c"}
+MCOL = {"KC": "#1d3f9e", "RC": "#8a94ad", "CC": "#4f74e3", "LCC": "#a9bdf0"}
+BCOL = {"Physical": "#1d3f9e", "Hedges": "#a9bdf0", "Basis": "#6b7ba3", "Prop": "#c4556b"}
 WINDOWS = {"20D": 20, "60D": 60, "120D": 120}
 
 PHYS_DEFAULT = pd.DataFrame([
@@ -55,10 +55,10 @@ SCENARIOS = {
     "Sharp rally, all softs": (dict(KC=.10, RC=.10, CC=.10, LCC=.10), dict(KC=0, RC=0, CC=0, LCC=0), {}),
 }
 
-P = dict(bg="#f5f2ea", card="#fffdf8", ink="#1f3d2f", text="#23291f", dim="#8a8676", tick="#5d6455",
-         line="rgba(31,61,47,.12)", grid="rgba(31,61,47,0.07)", acc="#1f4d3a", acc2="#2f6b52",
-         acc_rgb="47,107,82", hi="#b8893b", hi_rgb="184,137,59", wash="rgba(31,77,58,.07)",
-         sb1="rgba(239,234,222,.97)", sb2="rgba(230,224,208,.95)", ring="rgba(184,137,59,.22)")
+P = dict(bg="#f2f5fb", card="#ffffff", ink="#0f2557", text="#1b2540", dim="#7d88a3", tick="#56617d",
+             line="rgba(15,37,87,.10)", grid="rgba(15,37,87,0.06)", acc="#1d3f9e", acc2="#3b62d6",
+             acc_rgb="41,82,204", hi="#6b7ba3", hi_rgb="107,123,163", wash="rgba(41,82,204,.06)",
+             sb1="rgba(240,244,252,.97)", sb2="rgba(226,233,247,.96)", ring="rgba(41,82,204,.18)")
 FONT = "'Plus Jakarta Sans', system-ui, sans-serif"
 LIGHT = P
 DARK = dict(bg="#0e1013", card="#161a1f", ink="#eef2f6", text="#cdd5de", dim="#7b8592", tick="#9ba6b3",
@@ -148,11 +148,11 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .kpis{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .kpi{flex:1 1 150px;position:relative;border-radius:12px;padding:7px 13px;cursor:default;
   background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%) no-repeat,
-             linear-gradient(180deg,#fffefb 0%,#f6f1e6 100%);
+             linear-gradient(180deg,#ffffff 0%,#eef3fc 100%);
   background-size:260% 100%,100% 100%;background-position:160% 0,0 0;border:1px solid $line;
-  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(31,61,47,.04),0 4px 12px rgba(31,61,47,.05);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(15,37,87,.04),0 4px 12px rgba(15,37,87,.05);
   transition:background-position .9s ease,transform .2s ease,box-shadow .2s ease}
-.kpi:hover{background-position:-60% 0,0 0;transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(31,61,47,.10);z-index:40}
+.kpi:hover{background-position:-60% 0,0 0;transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(15,37,87,.10);z-index:40}
 .kpi{overflow:visible!important}.kpi::after{display:none!important}
 .kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;pointer-events:none;border-radius:12px 12px 0 0;
   background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0))}
@@ -161,12 +161,12 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .kpi .v{font-size:16.5px;font-weight:800;color:$ink;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:10.5px;color:$dim;overflow:hidden;text-overflow:ellipsis}
 .kpi.hi{background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 62%) no-repeat,
-             linear-gradient(160deg,#3a7a5c 0%,$acc2 45%,$acc 100%);
-  background-size:260% 100%,100% 100%;background-position:160% 0,0 0;border:1px solid rgba(31,77,58,.6)}
+             linear-gradient(160deg,#5a80ee 0%,$acc2 45%,$acc 100%);
+  background-size:260% 100%,100% 100%;background-position:160% 0,0 0;border:1px solid rgba(29,63,158,.6)}
 .kpi.hi:hover{background-position:-60% 0,0 0}
 .kpi.hi::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
 .kpi.hi .k,.kpi.hi .s{color:rgba(255,255,255,.72)}.kpi.hi .v{color:#fff}
-.kpi.warn .v{color:#b5543c}
+.kpi.warn .v{color:#c4556b}
 .sh{display:flex;align-items:center;gap:10px;font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:$ink;margin:20px 0 10px}
 .sh::after{content:"";flex:1;height:1px;background:$line}
 .sh{position:relative;cursor:default}
@@ -175,9 +175,9 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .sh:hover .i{background:$hi;color:#fff;box-shadow:0 0 0 4px rgba($hi_rgb,.15)}
 .tip{position:absolute;top:calc(100% + 10px);left:0;width:290px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-6px) scale(.98);
   transition:opacity .22s ease,transform .22s ease;text-transform:none;letter-spacing:0;white-space:normal;text-align:left;
-  background:linear-gradient(160deg,rgba(255,254,250,.97),rgba(248,244,234,.97));backdrop-filter:blur(10px);
+  background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(238,243,252,.97));backdrop-filter:blur(10px);
   border:1px solid rgba($hi_rgb,.35);border-radius:14px;padding:11px 14px 12px;
-  box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(31,61,47,.18),0 0 0 4px rgba($hi_rgb,.06);overflow:hidden}
+  box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(15,37,87,.18),0 0 0 4px rgba($hi_rgb,.06);overflow:hidden}
 .tip::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba($hi_rgb,0),$hi,rgba($hi_rgb,0))}
 .tip::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;transform:skewX(-20deg);
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));transition:left 1.1s ease .1s}
@@ -202,9 +202,9 @@ hr{border:none!important;border-top:1px solid $line!important;margin:.8rem 0!imp
 .tb td:first-child b{color:$ink;margin-right:6px}.tb td:first-child span{color:$dim}
 .tb tr:last-child td{border-bottom:none}
 .tb tr.tot td{font-weight:800;color:$ink;background:$wash}
-.tb .neg{color:#b5543c}.tb .pos{color:#2f6b52}.tb .z{color:#c9c2b0}
+.tb .neg{color:#c4556b}.tb .pos{color:#1d3f9e}.tb .z{color:#c3cad8}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em}
-.tag.f{background:rgba(47,107,82,.12);color:#1f4d3a}.tag.p{background:rgba(184,137,59,.16);color:#8a6420}
+.tag.f{background:rgba(41,82,204,.10);color:#1d3f9e}.tag.p{background:rgba(107,123,163,.16);color:#4f5f86}
 </style>""")
 
 
@@ -577,7 +577,7 @@ def main(embedded=False, dark=None):
         sh("Tail contribution · who hurts in the worst 1%", "Average basis loss per contract on the worst 1% of days. Negative bars are sales that offset the buys.")
         order = np.argsort([-x[1] for x in R["basis_contract"]])
         fig = go.Figure(go.Bar(x=[ph["Contract"][i] for i in order], y=[R["basis_contract"][i][1] for i in order],
-                               marker=dict(color=[P["hi"] if R["basis_contract"][i][1] > 0 else "#a9c4b1" for i in order], cornerradius=6),
+                               marker=dict(color=[P["hi"] if R["basis_contract"][i][1] > 0 else P["acc2"] for i in order], cornerradius=6),
                                hovertemplate="%{x}<br>%{y:$,.0f}<extra></extra>"))
         show(fig, 320, xaxis=dict(showgrid=False, tickangle=-25), yaxis=dict(tickformat="$,.0f", griddash="dot"))
         html("<div class='note'>Futures hedge flat price, not the origin premium. Long physical is long the differential, "
@@ -600,11 +600,11 @@ def main(embedded=False, dark=None):
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=cm[cm >= q], y=cy[cm >= q], fill="tozeroy", mode="lines", line=dict(color=P["acc2"], width=2.2, shape="spline"),
                                      fillcolor=f"rgba({P['acc_rgb']},.12)", hovertemplate="%{y:.2f}%<extra></extra>"))
-            fig.add_trace(go.Scatter(x=cm[cm <= q], y=cy[cm <= q], fill="tozeroy", mode="lines", line=dict(color="#b5543c", width=2.2, shape="spline"),
-                                     fillcolor="rgba(181,84,60,.35)", hovertemplate="%{y:.2f}%<extra></extra>"))
-            fig.add_vline(x=q, line=dict(color="#b5543c", width=1.4))
+            fig.add_trace(go.Scatter(x=cm[cm <= q], y=cy[cm <= q], fill="tozeroy", mode="lines", line=dict(color="#c4556b", width=2.2, shape="spline"),
+                                     fillcolor="rgba(196,85,107,.35)", hovertemplate="%{y:.2f}%<extra></extra>"))
+            fig.add_vline(x=q, line=dict(color="#c4556b", width=1.4))
             fig.add_annotation(x=q, y=.97, yref="paper", xanchor="right", xshift=-6, showarrow=False, text=f"<b>99% call</b> {usd(-q)}",
-                               font=dict(size=11.5, color="#b5543c"), bgcolor=P["card"], borderpad=4)
+                               font=dict(size=11.5, color="#c4556b"), bgcolor=P["card"], borderpad=4)
             show(fig, 400, hovermode="x unified", xaxis=dict(title="Cash in (+) / out (−), USD", tickformat="$,.0f", showgrid=False),
                  yaxis=dict(ticksuffix="%", griddash="dot"))
         with b:
@@ -621,10 +621,10 @@ def main(embedded=False, dark=None):
         fig = go.Figure()
         for path in CP["s"]:
             fig.add_trace(go.Scatter(x=x, y=path, mode="lines", line=dict(color=f"rgba({P['acc_rgb']},.13)", width=1), hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[B[4], B[0][::-1]], fill="toself", fillcolor="rgba(181,84,60,.08)", line=dict(width=0), name="1–99%", hoverinfo="skip"))
+        fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[B[4], B[0][::-1]], fill="toself", fillcolor="rgba(196,85,107,.08)", line=dict(width=0), name="1–99%", hoverinfo="skip"))
         fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[B[3], B[1][::-1]], fill="toself", fillcolor=f"rgba({P['acc_rgb']},.18)", line=dict(width=0), name="5–95%", hoverinfo="skip"))
         fig.add_trace(go.Scatter(x=x, y=B[2], mode="lines", name="Median", line=dict(color=P["ink"], width=2.2), hovertemplate="median %{y:$,.0f}<extra></extra>"))
-        fig.add_trace(go.Scatter(x=x, y=B[0], mode="lines", name="1% (cash out)", line=dict(color="#b5543c", width=2, dash="dot"), hovertemplate="1% %{y:$,.0f}<extra></extra>"))
+        fig.add_trace(go.Scatter(x=x, y=B[0], mode="lines", name="1% (cash out)", line=dict(color="#c4556b", width=2, dash="dot"), hovertemplate="1% %{y:$,.0f}<extra></extra>"))
         fig.add_hline(y=0, line=dict(color=P["grid"]))
         show(fig, 420, legend=True, hovermode="x unified", xaxis=dict(title="Trading days ahead", showgrid=False),
              yaxis=dict(title="Cumulative cash in (+) / out (−), USD", tickformat="$,.0f", griddash="dot"))
