@@ -1,0 +1,7 @@
+[theme]
+base = "light"
+primaryColor = "#1e3a6e"
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+
+[server]
+headless = true
